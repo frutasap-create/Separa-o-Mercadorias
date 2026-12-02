@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Separação de Mercadorias - AP Frutas</title>
+<title>Separação de Mercadorias e Produção - AP Frutas</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script>
@@ -179,6 +179,15 @@ document.addEventListener('DOMContentLoaded',atualizaBotaoTema);
     .topbar,.tabs button,.card{-webkit-backdrop-filter:none;backdrop-filter:none}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  textarea{padding:9px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px;width:100%;background:var(--input-bg);color:var(--ink);font-family:inherit;resize:vertical}
+  textarea:focus{outline:none;border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.25)}
+  .prod-ok{color:var(--muted);font-size:12px;margin-left:8px}
+  .exp-prod-item{display:flex;gap:8px;align-items:flex-start;padding:9px 12px;font-size:13px;border-bottom:1px solid var(--exp-line)}
+  .exp-prod-item:nth-child(odd){background:var(--exp-odd)}
+  .exp-prod-item:nth-child(even){background:var(--exp-even)}
+  .exp-prod-n{flex:0 0 auto;width:22px;height:22px;border-radius:6px;background:#2E9E5B;color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
+  .exp-prod-emb{font-weight:700}
+  .exp-prod-obs{padding:10px 12px;font-size:12px;font-style:italic;border-top:3px solid #D64550;background:var(--exp-soft)}
   /* ===== fim VISUAL TECH ===== */
 </style>
 </head>
@@ -186,10 +195,11 @@ document.addEventListener('DOMContentLoaded',atualizaBotaoTema);
 
 <div class="fundo-glass" aria-hidden="true"></div>
 
-<div class="topbar"><div class="logo"><span class="logo-ic"><svg class="lu " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></span><h1>Separação de Mercadorias — AP Frutas</h1></div><button class="theme-btn" id="themeBtn" onclick="toggleTema()" title="Alternar tema claro/escuro"><svg class="lu " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button></div>
+<div class="topbar"><div class="logo"><span class="logo-ic"><svg class="lu " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></span><h1>Separação de Mercadorias e Produção — AP Frutas</h1></div><button class="theme-btn" id="themeBtn" onclick="toggleTema()" title="Alternar tema claro/escuro"><svg class="lu " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button></div>
 
 <div class="tabs">
   <button class="tab-btn active" data-tab="separacao"><svg class="lu " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>Separação do dia</button>
+  <button class="tab-btn" data-tab="producao"><svg class="lu " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-3.5 0-7 2-7 6 0 4 3.5 8 7 8s7-4 7-8c0-4-3.5-6-7-6Z"/><path d="M12 7V3"/><path d="M9 4.5 12 7l3-2.5"/></svg>Produção Morangos</button>
   <button class="tab-btn" data-tab="clientes"><svg class="lu " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Cadastro de Clientes</button>
   <button class="tab-btn" data-tab="produtos"><svg class="lu " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>Cadastro de Produtos</button>
 </div>
@@ -254,6 +264,60 @@ document.addEventListener('DOMContentLoaded',atualizaBotaoTema);
       <button class="action secondary" onclick="gerarImagem()">📷 Gerar imagem</button>
     </div>
     <div id="listaItens"></div>
+  </div>
+</div>
+
+<div id="tab-producao" class="tab-content" style="display:none">
+  <div class="card">
+    <div class="row">
+      <div>
+        <label>Data</label>
+        <input type="date" id="prodData">
+      </div>
+      <div style="flex:0 0 auto">
+        <button class="action" onclick="abrirProducao()">Abrir / Criar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="prodFormCard" style="display:none">
+    <h3>O que embalar hoje</h3>
+    <div class="row">
+      <div>
+        <label>Produto</label>
+        <select id="prItProduto"></select>
+      </div>
+      <div>
+        <label>Detalhe / Quantidade</label>
+        <input id="prItDetalhe" placeholder="Ex: 5 e 6">
+      </div>
+      <div>
+        <label>Embalagem</label>
+        <select id="prItEmbalagem">
+          <option value="caixa plástica">Caixa plástica</option>
+          <option value="Filmado">Filmado</option>
+          <option value="">(sem embalagem)</option>
+        </select>
+      </div>
+      <div style="flex:0 0 auto">
+        <button class="action" onclick="adicionarItemProducao()">Adicionar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="prodListaCard" style="display:none">
+    <div class="row" style="justify-content:space-between">
+      <h3 style="margin:0">Relação de Embalamento</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;flex:0 0 auto;min-width:0">
+        <button class="action secondary" onclick="compartilharTextoProducao()">💬 Enviar texto</button>
+        <button class="action secondary" onclick="gerarImagemProducao()">📷 Gerar imagem</button>
+      </div>
+    </div>
+    <div id="prodListaItens"></div>
+    <div style="margin-top:14px">
+      <label>Observação do dia <span id="prodObsStatus" class="prod-ok"></span></label>
+      <textarea id="prodObs" rows="3" onchange="salvarObsProducao()"></textarea>
+    </div>
   </div>
 </div>
 
@@ -340,7 +404,7 @@ async function carregarBase(){
   produtos = p || [];
   const {data:v} = await sb.from('cliente_produtos').select('*');
   vinculos = v || [];
-  renderClientes(); renderProdutos(); popularSelectClientes();
+  renderClientes(); renderProdutos(); popularSelectClientes(); popularSelectProdutosProducao();
   filtrarProdutosDoCliente();
 }
 
@@ -624,6 +688,165 @@ function salvarOuCompartilharCanvas(canvas, filename){
   });
 }
 
+// ---------- Produção Morangos (relação de embalamento do dia) ----------
+const OBS_PADRAO_PRODUCAO = 'Sempre morangos mais graúdos e coloração mais rosada nos especiais, atentar-se sempre em deixar a bandeja com peso ideal sem ficar fruta jogando na bandeja';
+let producaoAtual = null, itensProducao = [];
+
+function popularSelectProdutosProducao(){
+  const sel = document.getElementById('prItProduto');
+  if(!sel) return;
+  const lista = produtos.filter(p=>p.ativo_sep && p.categoria==='Morango');
+  sel.innerHTML = lista.map(p=>`<option value="${p.id}">${p.nome}</option>`).join('');
+}
+
+async function abrirProducao(){
+  const data = document.getElementById('prodData').value;
+  if(!data){ alert('Preencha a data.'); return; }
+  let {data:existentes, error} = await sb.from('producao_dia').select('*').eq('data', data).limit(1);
+  if(error){ alert('Erro ao abrir a produção: '+error.message); return; }
+  if(existentes && existentes.length){
+    producaoAtual = existentes[0];
+  } else {
+    const {data:nova, error:e2} = await sb.from('producao_dia').insert({data, observacao: OBS_PADRAO_PRODUCAO}).select().single();
+    if(e2){ alert('Erro ao criar a produção: '+e2.message); return; }
+    producaoAtual = nova;
+  }
+  document.getElementById('prodFormCard').style.display='block';
+  document.getElementById('prodListaCard').style.display='block';
+  document.getElementById('prodObs').value = producaoAtual.observacao || '';
+  document.getElementById('prodObsStatus').textContent = '';
+  popularSelectProdutosProducao();
+  await carregarItensProducao();
+}
+
+async function carregarItensProducao(){
+  const {data} = await sb.from('producao_itens')
+    .select('*, produtos(nome)')
+    .eq('producao_id', producaoAtual.id)
+    .order('ordem').order('created_at');
+  itensProducao = data || [];
+  renderItensProducao();
+}
+
+function nomeItemProducao(it){ return it.produtos?.nome || it.descricao || ''; }
+
+async function adicionarItemProducao(){
+  const produto_id = document.getElementById('prItProduto').value;
+  const detalhe = document.getElementById('prItDetalhe').value.trim();
+  const embalagem = document.getElementById('prItEmbalagem').value;
+  if(!produto_id){ alert('Selecione o produto.'); return; }
+  const ordem = itensProducao.length ? Math.max(...itensProducao.map(i=>i.ordem||0))+1 : 0;
+  const {error} = await sb.from('producao_itens').insert({
+    producao_id: producaoAtual.id, produto_id, detalhe: detalhe||null, embalagem: embalagem||null, ordem
+  });
+  if(error){ alert('Erro ao adicionar: '+error.message); return; }
+  document.getElementById('prItDetalhe').value='';
+  await carregarItensProducao();
+}
+
+async function removerItemProducao(id){
+  await sb.from('producao_itens').delete().eq('id', id);
+  await carregarItensProducao();
+}
+
+async function moverItemProducao(idx, dir){
+  const j = idx + dir;
+  if(j<0 || j>=itensProducao.length) return;
+  const a = itensProducao[idx], b = itensProducao[j];
+  await sb.from('producao_itens').update({ordem: j}).eq('id', a.id);
+  await sb.from('producao_itens').update({ordem: idx}).eq('id', b.id);
+  // normaliza a ordem dos demais (caso existam ordens repetidas antigas)
+  await Promise.all(itensProducao.map((it,k)=> (k!==idx && k!==j && it.ordem!==k) ? sb.from('producao_itens').update({ordem:k}).eq('id', it.id) : null));
+  await carregarItensProducao();
+}
+
+async function salvarObsProducao(){
+  if(!producaoAtual) return;
+  const obs = document.getElementById('prodObs').value.trim();
+  const st = document.getElementById('prodObsStatus');
+  st.textContent = 'salvando…';
+  const {error} = await sb.from('producao_dia').update({observacao: obs||null}).eq('id', producaoAtual.id);
+  if(error){ st.textContent = 'erro ao salvar'; return; }
+  producaoAtual.observacao = obs;
+  st.textContent = '✓ salvo';
+}
+
+function renderItensProducao(){
+  const wrap = document.getElementById('prodListaItens');
+  if(!itensProducao.length){ wrap.innerHTML = '<p style="color:var(--muted)">Nenhum item ainda.</p>'; return; }
+  const linhas = itensProducao.map((it,i)=>`
+    <tr>
+      <td style="white-space:nowrap">
+        <button class="action secondary small" onclick="moverItemProducao(${i},-1)" ${i===0?'disabled':''}>▲</button>
+        <button class="action secondary small" onclick="moverItemProducao(${i},1)" ${i===itensProducao.length-1?'disabled':''}>▼</button>
+      </td>
+      <td style="width:100%"><b>${nomeItemProducao(it)}</b>${it.detalhe? ' '+it.detalhe : ''}${it.embalagem? '<div style="color:var(--muted);font-size:12px">'+it.embalagem+'</div>' : ''}</td>
+      <td><button class="action danger small" onclick="removerItemProducao('${it.id}')">Excluir</button></td>
+    </tr>`).join('');
+  wrap.innerHTML = `<div style="overflow-x:auto"><table class="list">
+    <thead><tr><th>Ordem</th><th>Embalar</th><th></th></tr></thead>
+    <tbody>${linhas}</tbody></table></div>`;
+}
+
+function textoProducaoWhats(){
+  let t = 'Bom dia\n\n_Segue Relação de Embalamento;_\n\n';
+  itensProducao.forEach(it=>{
+    t += '✅Embalar ' + nomeItemProducao(it);
+    if(it.detalhe) t += ' _' + it.detalhe + '_';
+    if(it.embalagem) t += ' (*' + it.embalagem + '*)';
+    t += '\n';
+  });
+  const obs = (document.getElementById('prodObs').value||'').trim();
+  if(obs) t += '\n\n❎*' + obs + '*';
+  return t;
+}
+
+async function compartilharTextoProducao(){
+  if(!itensProducao.length){ alert('Adicione itens antes de enviar.'); return; }
+  const texto = textoProducaoWhats();
+  if(navigator.share){
+    try{ await navigator.share({text: texto}); return; }
+    catch(e){ if(e && e.name==='AbortError') return; }
+  }
+  try{
+    await navigator.clipboard.writeText(texto);
+    alert('Texto copiado! É só colar no WhatsApp.');
+  }catch(e){
+    prompt('Copie o texto abaixo:', texto);
+  }
+}
+
+async function gerarImagemProducao(){
+  if(!itensProducao.length){ alert('Adicione itens antes de gerar a imagem.'); return; }
+  const {hora} = agora();
+  const obs = (document.getElementById('prodObs').value||'').trim();
+  let html = `
+    <div class="exp-title">PRODUÇÃO MORANGOS</div>
+    <div class="exp-stripe"><div style="background:#2E9E5B"></div><div style="background:#E0A100"></div><div style="background:#D64550"></div></div>
+    <div class="exp-info">
+      <div><b>AP</b> FRUTAS•VERDURAS</div>
+      <div class="data">${new Date(producaoAtual.data+'T00:00:00').toLocaleDateString('pt-BR')}</div>
+      <div class="hora">${hora}</div>
+    </div>
+    <div class="exp-cli">Relação de Embalamento</div>
+    <div>`;
+  itensProducao.forEach((it,i)=>{
+    html += `<div class="exp-prod-item">
+      <div class="exp-prod-n">${i+1}</div>
+      <div>Embalar <b>${nomeItemProducao(it)}</b>${it.detalhe? ' <i>'+it.detalhe+'</i>' : ''}${it.embalagem? ' (<span class="exp-prod-emb">'+it.embalagem+'</span>)' : ''}</div>
+    </div>`;
+  });
+  html += `</div>`;
+  if(obs) html += `<div class="exp-prod-obs">⚠️ ${obs}</div>`;
+  const area = document.getElementById('exportArea');
+  area.innerHTML = html;
+  await new Promise(r=>setTimeout(r,50));
+  const canvas = await html2canvas(area, {backgroundColor:getComputedStyle(area).backgroundColor, scale:2});
+  await salvarOuCompartilharCanvas(canvas, `producao-morangos-${producaoAtual.data}.png`);
+}
+
+(function(){ const d=new Date(); const hoje=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  ['prodData'].forEach(id=>{ const el=document.getElementById(id); if(el && !el.value) el.value=hoje; }); })();
 carregarBase();
 </script>
 </body>

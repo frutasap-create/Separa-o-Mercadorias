@@ -293,16 +293,24 @@ document.addEventListener('DOMContentLoaded',atualizaBotaoTema);
       </div>
       <div>
         <label>Embalagem</label>
-        <select id="prItEmbalagem">
-          <option value="caixa plástica">Caixa plástica</option>
-          <option value="Filmado">Filmado</option>
-          <option value="">(sem embalagem)</option>
-        </select>
+        <select id="prItEmbalagem"></select>
+      </div>
+      <div style="flex:0 0 auto">
+        <button class="action secondary" onclick="toggleGerenciarEmbalagens()" title="Editar, incluir e excluir tipos de embalagem">⚙️ Tipos</button>
       </div>
       <div style="flex:0 0 auto">
         <button class="action" onclick="adicionarItemProducao()">Adicionar</button>
       </div>
     </div>
+  </div>
+
+  <div class="card" id="embCard" style="display:none">
+    <h3>Tipos de embalagem</h3>
+    <div class="row">
+      <div><label>Novo tipo</label><input id="novoEmbNome" placeholder="Ex: Filmado"></div>
+      <div style="flex:0 0 auto"><button class="action" onclick="criarEmbalagem()">Incluir</button></div>
+    </div>
+    <div id="embLista"></div>
   </div>
 
   <div class="card" id="prodListaCard" style="display:none">
@@ -692,6 +700,68 @@ function salvarOuCompartilharCanvas(canvas, filename){
 const OBS_PADRAO_PRODUCAO = 'Sempre morangos mais graúdos e coloração mais rosada nos especiais, atentar-se sempre em deixar a bandeja com peso ideal sem ficar fruta jogando na bandeja';
 let producaoAtual = null, itensProducao = [];
 
+// ---------- Tipos de embalagem (editar / incluir / excluir) ----------
+const EMB_PADRAO = ['Caixa plástica','Filmado'];
+let embalagens = [], embTabelaOk = true;
+
+async function carregarEmbalagens(){
+  const {data, error} = await sb.from('producao_embalagens').select('*').order('ordem').order('nome');
+  if(error){ embTabelaOk = false; embalagens = EMB_PADRAO.map((n,i)=>({id:'pad'+i, nome:n})); }
+  else { embTabelaOk = true; embalagens = data || []; }
+  popularSelectEmbalagem(); renderEmbalagens();
+}
+function popularSelectEmbalagem(){
+  const sel = document.getElementById('prItEmbalagem'); if(!sel) return;
+  const atual = sel.value;
+  sel.innerHTML = embalagens.map(e=>`<option value="${e.nome.replace(/"/g,'&quot;')}">${e.nome}</option>`).join('') + '<option value="">(sem embalagem)</option>';
+  if([...sel.options].some(o=>o.value===atual)) sel.value = atual;
+}
+function toggleGerenciarEmbalagens(){
+  const c = document.getElementById('embCard');
+  c.style.display = c.style.display==='none' ? 'block' : 'none';
+}
+function renderEmbalagens(){
+  const w = document.getElementById('embLista'); if(!w) return;
+  if(!embTabelaOk){ w.innerHTML = '<p style="color:#D64550;font-size:13px">A tabela de tipos de embalagem ainda não foi criada no Supabase. Rode o SQL novo para poder editar.</p>'; return; }
+  if(!embalagens.length){ w.innerHTML = '<p style="color:var(--muted)">Nenhum tipo cadastrado.</p>'; return; }
+  w.innerHTML = '<table class="list"><tbody>' + embalagens.map(e=>`
+    <tr><td style="width:100%">${e.nome}</td>
+    <td style="white-space:nowrap">
+      <button class="action secondary small" onclick="renomearEmbalagem('${e.id}')">Editar</button>
+      <button class="action danger small" onclick="excluirEmbalagem('${e.id}')">Excluir</button>
+    </td></tr>`).join('') + '</tbody></table>';
+}
+async function criarEmbalagem(){
+  const nome = document.getElementById('novoEmbNome').value.trim();
+  if(!nome) return;
+  if(!embTabelaOk){ alert('Rode primeiro o SQL dos tipos de embalagem no Supabase.'); return; }
+  if(embalagens.some(e=>e.nome.toLowerCase()===nome.toLowerCase())){ alert('Esse tipo já existe.'); return; }
+  const ordem = embalagens.length ? Math.max(...embalagens.map(e=>e.ordem||0))+1 : 0;
+  const {error} = await sb.from('producao_embalagens').insert({nome, ordem});
+  if(error){ alert('Erro ao incluir: '+error.message); return; }
+  document.getElementById('novoEmbNome').value='';
+  await carregarEmbalagens();
+}
+async function renomearEmbalagem(id){
+  const e = embalagens.find(x=>x.id===id); if(!e) return;
+  const novo = prompt('Novo nome do tipo de embalagem:', e.nome);
+  if(!novo || !novo.trim() || novo.trim()===e.nome) return;
+  const nome = novo.trim();
+  const {error} = await sb.from('producao_embalagens').update({nome}).eq('id', id);
+  if(error){ alert('Erro ao editar: '+error.message); return; }
+  // mantém os itens já lançados com o nome novo
+  await sb.from('producao_itens').update({embalagem: nome}).eq('embalagem', e.nome);
+  await carregarEmbalagens();
+  if(producaoAtual) await carregarItensProducao();
+}
+async function excluirEmbalagem(id){
+  const e = embalagens.find(x=>x.id===id); if(!e) return;
+  if(!confirm('Excluir o tipo "'+e.nome+'"? Itens já lançados com ele continuam mostrando o nome.')) return;
+  const {error} = await sb.from('producao_embalagens').delete().eq('id', id);
+  if(error){ alert('Erro ao excluir: '+error.message); return; }
+  await carregarEmbalagens();
+}
+
 function popularSelectProdutosProducao(){
   const sel = document.getElementById('prItProduto');
   if(!sel) return;
@@ -716,6 +786,7 @@ async function abrirProducao(){
   document.getElementById('prodObs').value = producaoAtual.observacao || '';
   document.getElementById('prodObsStatus').textContent = '';
   popularSelectProdutosProducao();
+  await carregarEmbalagens();
   await carregarItensProducao();
 }
 
